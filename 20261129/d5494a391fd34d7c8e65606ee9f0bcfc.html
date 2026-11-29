@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>学号抽取系统 · 星轨Pro · 赵东昇</title>
+<style>
+  /* ============ 基础重置 ============ */
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --bg:#050308;
+    --glass:rgba(18,14,32,.62);
+    --stroke:rgba(160,120,255,.22);
+    --stroke-hot:rgba(190,150,255,.55);
+    --txt:#ece6ff;
+    --txt-dim:#9a8bc4;
+    --accent1:#a78bfa;
+    --accent2:#22d3ee;
+    --accent3:#f472b6;
+    --danger:#fb7185;
+    --ok:#34d399;
+  }
+  html,body{height:100%}
+  body{
+    font-family:'Segoe UI','PingFang SC','Microsoft YaHei',system-ui,sans-serif;
+    background:var(--bg);
+    color:var(--txt);
+    display:flex;align-items:center;justify-content:center;
+    padding:18px;
+    overflow:hidden;
+    position:relative;
+    user-select:none;
+  }
+
+  /* ============ 背景：极光 + 星点 ============ */
+  .aurora{position:fixed;inset:-20%;z-index:0;filter:blur(80px);opacity:.85;pointer-events:none}
+  .aurora span{
+    position:absolute;border-radius:50%;
+    mix-blend-mode:screen;
+    animation:float 18s ease-in-out infinite;
+  }
+  .aurora span:nth-child(1){width:55vmax;height:55vmax;left:-10%;top:-15%;
+    background:radial-gradient(circle,#6d28d9 0%,transparent 65%);animation-delay:0s}
+  .aurora span:nth-child(2){width:50vmax;height:50vmax;right:-15%;top:5%;
+    background:radial-gradient(circle,#0891b2 0%,transparent 65%);animation-delay:-6s}
+  .aurora span:nth-child(3){width:45vmax;height:45vmax;left:20%;bottom:-20%;
+    background:radial-gradient(circle,#be185d 0%,transparent 65%);animation-delay:-12s}
+  @keyframes float{
+    0%,100%{transform:translate(0,0) scale(1)}
+    33%{transform:translate(4%,-3%) scale(1.08)}
+    66%{transform:translate(-3%,4%) scale(.95)}
+  }
+  /* 星点 */
+  .stars{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.7}
+  .stars i{
+    position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;
+    box-shadow:0 0 6px #c4b5fd;
+    animation:twinkle 4s ease-in-out infinite;
+  }
+  @keyframes twinkle{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:1;transform:scale(1.2)}}
+
+  /* ============ 主容器 ============ */
+  .app{
+    position:relative;z-index:2;
+    width:100%;max-width:720px;
+    max-height:calc(100vh - 36px);
+    overflow-y:auto;overflow-x:hidden;
+    background:var(--glass);
+    backdrop-filter:blur(26px) saturate(160%);
+    -webkit-backdrop-filter:blur(26px) saturate(160%);
+    border:1px solid var(--stroke);
+    border-radius:34px;
+    padding:26px 30px 18px;
+    box-shadow:
+      0 40px 90px -20px rgba(0,0,0,.95),
+      0 0 0 1px rgba(255,255,255,.03) inset,
+      0 0 80px -30px rgba(139,92,246,.6);
+    scrollbar-width:thin;scrollbar-color:var(--stroke) transparent;
+  }
+  .app::-webkit-scrollbar{width:6px}
+  .app::-webkit-scrollbar-thumb{background:var(--stroke);border-radius:6px}
+  .app::-webkit-scrollbar-track{background:transparent}
+
+  /* ============ 顶部状态栏 ============ */
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:12px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .logo{
+    width:40px;height:40px;border-radius:13px;flex-shrink:0;
+    background:conic-gradient(from 180deg,#a78bfa,#22d3ee,#f472b6,#a78bfa);
+    display:grid;place-items:center;font-size:1.2rem;
+    box-shadow:0 0 24px rgba(167,139,250,.6);
+    animation:spinLogo 8s linear infinite;
+  }
+  @keyframes spinLogo{to{filter:hue-rotate(360deg)}}
+  .brand h1{font-size:1.05rem;font-weight:600;letter-spacing:.5px;line-height:1.2}
+  .brand p{font-size:.7rem;color:var(--txt-dim);letter-spacing:2px;margin-top:2px}
+  .status-pill{
+    display:flex;align-items:center;gap:7px;
+    background:rgba(0,0,0,.35);
+    border:1px solid var(--stroke);
+    padding:7px 14px;border-radius:999px;
+    font-size:.72rem;color:var(--txt-dim);letter-spacing:1px;white-space:nowrap;
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);animation:pulse 1.6s infinite}
+  .dot.off{background:var(--danger);box-shadow:0 0 10px var(--danger)}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+  /* ============ 抽取展示区 ============ */
+  .stage{
+    position:relative;
+    border-radius:26px;
+    padding:26px 20px 22px;
+    margin-bottom:20px;
+    background:
+      radial-gradient(120% 100% at 50% 0%,rgba(139,92,246,.16),transparent 70%),
+      rgba(0,0,0,.38);
+    border:1px solid var(--stroke);
+    box-shadow:0 0 40px -10px rgba(139,92,246,.4) inset;
+    text-align:center;
+    overflow:hidden;
+  }
+  .stage::after{
+    content:'';position:absolute;inset:0;border-radius:26px;
+    background:linear-gradient(135deg,rgba(255,255,255,.06),transparent 40%);
+    pointer-events:none;
+  }
+  .label-top{font-size:.7rem;letter-spacing:6px;color:var(--txt-dim);margin-bottom:8px;text-transform:uppercase}
+  .number{
+    font-size:clamp(4.5rem,18vw,8rem);
+    font-weight:800;
+    line-height:1;
+    letter-spacing:.04em;
+    font-variant-numeric:tabular-nums;
+    background:linear-gradient(135deg,#fff 0%,#c4b5fd 35%,#67e8f9 65%,#f9a8d4 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 26px rgba(167,139,250,.55));
+    transition:transform .18s cubic-bezier(.34,1.56,.64,1),filter .3s;
+    min-height:1.05em;
+    display:flex;align-items:center;justify-content:center;
+    word-break:break-all;
+  }
+  .number.small{font-size:clamp(2.6rem,11vw,4.4rem)}
+  .number.hit{transform:scale(1.12)}
+  .number.miss{filter:drop-shadow(0 0 26px rgba(251,113,133,.6))}
+  .sub-line{margin-top:10px;font-size:.82rem;color:var(--txt-dim);letter-spacing:1.5px;min-height:1.4em;transition:color .3s}
+
+  /* ============ 主按钮 ============ */
+  .actions{display:grid;grid-template-columns:1.6fr 1fr;gap:12px;margin-bottom:20px}
+  .btn{
+    position:relative;overflow:hidden;
+    border:none;cursor:pointer;border-radius:18px;
+    padding:17px 20px;font-size:1rem;font-weight:700;letter-spacing:3px;
+    color:#fff;font-family:inherit;
+    transition:transform .15s cubic-bezier(.34,1.56,.64,1),box-shadow .25s,filter .2s;
+    will-change:transform;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn-main{
+    background:linear-gradient(135deg,#7c3aed,#4f46e5 55%,#0ea5e9);
+    box-shadow:0 12px 34px -8px rgba(124,58,237,.85),0 0 0 1px rgba(255,255,255,.12) inset;
+  }
+  .btn-main::before{
+    content:'';position:absolute;top:0;left:-120%;width:60%;height:100%;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);
+    transform:skewX(-20deg);transition:left .6s;
+  }
+  .btn-main:hover::before{left:140%}
+  .btn-main:hover{box-shadow:0 16px 44px -8px rgba(124,58,237,1),0 0 0 1px rgba(255,255,255,.2) inset;filter:brightness(1.08)}
+  .btn-ghost{
+    background:rgba(255,255,255,.055);
+    color:var(--txt);
+    border:1px solid var(--stroke);
+    box-shadow:0 6px 20px -10px rgba(0,0,0,.9);
+    letter-spacing:2px;font-size:.9rem;
+  }
+  .btn-ghost:hover{background:rgba(255,255,255,.1);border-color:var(--stroke-hot);box-shadow:0 0 24px -6px rgba(167,139,250,.5)}
+  .btn:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.5)}
+  .btn:disabled:hover{transform:none;box-shadow:none}
+
+  /* ============ 设置面板 ============ */
+  .panel{
+    background:rgba(0,0,0,.3);
+    border:1px solid var(--stroke);
+    border-radius:22px;
+    padding:16px 18px;
+    margin-bottom:14px;
+    display:flex;flex-direction:column;gap:14px;
+  }
+  .row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .field{display:flex;align-items:center;gap:12px}
+  .field .k{font-size:.82rem;color:var(--txt-dim);letter-spacing:1px;white-space:nowrap}
+  .field .k b{color:var(--txt);font-weight:600}
+
+  /* 开关 */
+  .switch{position:relative;display:inline-block;width:54px;height:30px;flex-shrink:0}
+  .switch input{opacity:0;width:0;height:0}
+  .slider{
+    position:absolute;inset:0;cursor:pointer;border-radius:999px;
+    background:#1e1832;border:1px solid #4c3d75;
+    transition:.32s cubic-bezier(.4,0,.2,1);
+    box-shadow:0 0 12px rgba(0,0,0,.7) inset;
+  }
+  .slider::before{
+    content:'';position:absolute;height:22px;width:22px;left:3px;top:3px;
+    background:linear-gradient(145deg,#c4b5fd,#8b5cf6);
+    border-radius:50%;transition:.32s cubic-bezier(.4,0,.2,1);
+    box-shadow:0 2px 8px rgba(0,0,0,.7),0 0 12px rgba(139,92,246,.8);
+  }
+  .switch input:checked + .slider{background:linear-gradient(135deg,#7c3aed,#4f46e5);border-color:#a78bfa}
+  .switch input:checked + .slider::before{transform:translateX(24px);background:linear-gradient(145deg,#fff,#ddd6fe)}
+
+  /* 数字输入 */
+  .num-input{
+    background:rgba(0,0,0,.5);
+    border:1px solid #4c3d75;border-radius:12px;
+    color:var(--txt);font-size:.95rem;font-weight:600;
+    font-family:inherit;letter-spacing:1px;
+    padding:9px 14px;width:96px;text-align:center;
+    transition:.2s;
+    box-shadow:0 0 10px rgba(0,0,0,.6) inset;
+  }
+  .num-input:focus{outline:none;border-color:var(--stroke-hot);box-shadow:0 0 20px -2px rgba(167,139,250,.7),0 0 10px rgba(0,0,0,.6) inset}
+
+  /* 排除区 */
+  .exclude-box{display:flex;gap:10px;flex-wrap:wrap}
+  .exclude-input{
+    flex:1;min-width:160px;
+    background:rgba(0,0,0,.5);
+    border:1px solid #4c3d75;border-radius:14px;
+    color:var(--txt);font-size:.9rem;font-family:inherit;letter-spacing:.5px;
+    padding:12px 16px;transition:.2s;
+    box-shadow:0 0 10px rgba(0,0,0,.6) inset;
+  }
+  .exclude-input:focus{outline:none;border-color:var(--stroke-hot);box-shadow:0 0 20px -2px rgba(167,139,250,.7)}
+  .exclude-input::placeholder{color:#6b5f8f;font-size:.82rem}
+  .btn-sm{
+    border:none;cursor:pointer;border-radius:14px;
+    padding:12px 20px;font-size:.85rem;font-weight:700;letter-spacing:1.5px;
+    color:#fff;font-family:inherit;white-space:nowrap;
+    background:linear-gradient(135deg,#db2777,#9d174d);
+    box-shadow:0 8px 22px -8px rgba(219,39,119,.9),0 0 0 1px rgba(255,255,255,.1) inset;
+    transition:transform .15s,filter .2s,box-shadow .2s;
+  }
+  .btn-sm:hover{filter:brightness(1.12);box-shadow:0 10px 28px -8px rgba(219,39,119,1)}
+  .btn-sm:active{transform:scale(.96)}
+
+  .chips{display:flex;flex-wrap:wrap;gap:7px;min-height:28px;align-items:center}
+  .chips .empty{font-size:.78rem;color:#5f5480;letter-spacing:1px}
+  .chip{
+    display:inline-flex;align-items:center;gap:5px;
+    background:linear-gradient(135deg,rgba(219,39,119,.28),rgba(124,58,237,.28));
+    border:1px solid rgba(244,114,182,.45);
+    color:#f9d5e8;font-size:.78rem;font-weight:600;
+    padding:4px 9px 4px 11px;border-radius:999px;
+    animation:chipIn .28s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes chipIn{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+  .chip button{
+    background:none;border:none;color:#f9a8d4;cursor:pointer;
+    font-size:1rem;line-height:1;padding:0 1px;border-radius:50%;
+    transition:.15s;display:grid;place-items:center;width:16px;height:16px;
+  }
+  .chip button:hover{color:#fff;background:rgba(255,255,255,.18);transform:rotate(90deg)}
+
+  /* 进度条 */
+  .progress-wrap{margin-top:4px}
+  .progress-meta{display:flex;justify-content:space-between;font-size:.72rem;color:var(--txt-dim);letter-spacing:1px;margin-bottom:6px}
+  .progress-meta b{color:var(--txt);font-weight:600}
+  .progress{height:7px;border-radius:999px;background:rgba(0,0,0,.55);overflow:hidden;box-shadow:0 0 10px rgba(0,0,0,.7) inset}
+  .progress-fill{
+    height:100%;width:0%;border-radius:999px;
+    background:linear-gradient(90deg,#7c3aed,#22d3ee,#f472b6);
+    transition:width .5s cubic-bezier(.4,0,.2,1);
+    box-shadow:0 0 14px rgba(139,92,246,.9);
+  }
+
+  /* 底部 */
+  .footer{
+    text-align:center;margin-top:16px;padding-top:14px;
+    border-top:1px solid rgba(160,120,255,.14);
+    font-size:.75rem;color:#7d6fa0;letter-spacing:2px;
+    display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;
+  }
+  .footer .name{
+    font-weight:700;
+    background:linear-gradient(90deg,#a78bfa,#22d3ee,#f472b6);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .footer .circle{
+    display:inline-grid;place-items:center;
+    width:16px;height:16px;border-radius:50%;
+    border:1.5px solid #a78bfa;font-size:.6rem;color:#c4b5fd;
+    text-shadow:0 0 8px #a78bfa;flex-shrink:0;
+  }
+
+  /* Toast */
+  .toast{
+    position:fixed;left:50%;bottom:34px;transform:translate(-50%,140%);
+    background:rgba(24,18,42,.95);backdrop-filter:blur(16px);
+    border:1px solid var(--stroke-hot);border-radius:14px;
+    padding:13px 24px;font-size:.86rem;font-weight:600;letter-spacing:.5px;
+    color:#fff;z-index:99;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis;
+    box-shadow:0 20px 50px -10px rgba(0,0,0,.9),0 0 30px -8px rgba(139,92,246,.7);
+    transition:transform .45s cubic-bezier(.34,1.56,.64,1),opacity .3s;opacity:0;
+  }
+  .toast.show{transform:translate(-50%,0);opacity:1}
+  .toast.err{border-color:rgba(251,113,133,.7);box-shadow:0 20px 50px -10px rgba(0,0,0,.9),0 0 30px -8px rgba(251,113,133,.7)}
+  .toast.ok{border-color:rgba(52,211,153,.7);box-shadow:0 20px 50px -10px rgba(0,0,0,.9),0 0 30px -8px rgba(52,211,153,.7)}
+
+  /* 抽取中滚动动画 */
+  .rolling{animation:rollFlash .09s linear infinite}
+  @keyframes rollFlash{0%{opacity:.65}50%{opacity:1}100%{opacity:.65}}
+
+  /* 响应式 */
+  @media (max-width:560px){
+    body{padding:10px}
+    .app{padding:20px 18px 14px;border-radius:26px}
+    .actions{grid-template-columns:1fr}
+    .number{font-size:clamp(3.6rem,20vw,5.4rem)}
+    .number.small{font-size:clamp(2rem,12vw,3rem)}
+    .brand h1{font-size:.95rem}
+    .status-pill{display:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- 背景 -->
+<div class="aurora"><span></span><span></span><span></span></div>
+<div class="stars" id="stars"></div>
+
+<!-- 主卡片 -->
+<main class="app">
+  <!-- 顶栏 -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">🎲</div>
+      <div>
+        <h1>学号随机抽取系统</h1>
+        <p>STAR ORBIT · 星轨版</p>
+      </div>
+    </div>
+    <div class="status-pill">
+      <span class="dot" id="statusDot"></span>
+      <span id="statusText">就绪</span>
+    </div>
+  </header>
+
+  <!-- 展示区 -->
+  <section class="stage">
+    <div class="label-top">CURRENT NUMBER</div>
+    <div class="number" id="number">🎲</div>
+    <div class="sub-line" id="subLine">点击下方按钮开始抽取</div>
+  </section>
+
+  <!-- 主按钮 -->
+  <div class="actions">
+    <button class="btn btn-main" id="drawBtn">抽 取</button>
+    <button class="btn btn-ghost" id="resetBtn">重 置</button>
+  </div>
+
+  <!-- 设置面板 -->
+  <section class="panel">
+    <div class="row">
+      <div class="field">
+        <span class="k">不重复模式</span>
+        <label class="switch">
+          <input type="checkbox" id="noRepeat" checked>
+          <span class="slider"></span>
+        </label>
+        <span class="k" id="noRepeatHint"><b>已开启</b></span>
+      </div>
+      <div class="field">
+        <span class="k">班级人数</span>
+        <input type="number" id="classSize" class="num-input" value="50" min="1" max="999" step="1">
+      </div>
+    </div>
+
+    <!-- 进度 -->
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span>抽取进度</span>
+        <span><b id="drawnCount">0</b> / <span id="availCount">50</span></span>
+      </div>
+      <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <!-- 排除 -->
+    <div class="exclude-box">
+      <input type="text" id="excludeInput" class="exclude-input" placeholder="输入要排除的学号，逗号或空格分隔，如 7,12,23">
+      <button class="btn-sm" id="excludeBtn">排 除</button>
+    </div>
+    <div class="chips" id="chips"><span class="empty">尚未排除任何学号</span></div>
+  </section>
+
+  <!-- 底部作者 -->
+  <footer class="footer">
+    <span>⍟</span>
+    <span>赵东昇 倾心制作 · 2026©</span>
+    <span>⍟</span>
+  </footer>
+</main>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ==================== 状态 ==================== */
+  const S = {
+    total: 50,
+    excluded: new Set(),      // 被排除的学号
+    drawn: new Set(),         // 已抽取（不重复模式生效）
+    current: null,            // 当前显示号码
+    noRepeat: true,
+    rolling: false,
+    lastValidTotal: 50
+  };
+
+  /* ==================== DOM ==================== */
+  const $ = id => document.getElementById(id);
+  const numberEl = $('number');
+  const subLine  = $('subLine');
+  const drawBtn  = $('drawBtn');
+  const resetBtn = $('resetBtn');
+  const noRepeatEl = $('noRepeat');
+  const noRepeatHint = $('noRepeatHint');
+  const classSizeEl = $('classSize');
+  const excludeInput = $('excludeInput');
+  const excludeBtn = $('excludeBtn');
+  const chipsEl = $('chips');
+  const drawnCountEl = $('drawnCount');
+  const availCountEl = $('availCount');
+  const progressFill = $('progressFill');
+  const statusDot = $('statusDot');
+  const statusText = $('statusText');
+  const toastEl = $('toast');
+  const starsEl = $('stars');
+
+  /* ==================== 工具 ==================== */
+  let toastTimer = null;
+  function toast(msg, type){
+    clearTimeout(toastTimer);
+    toastEl.textContent = msg;
+    toastEl.className = 'toast show' + (type ? ' ' + type : '');
+    toastTimer = setTimeout(()=>{ toastEl.classList.remove('show'); }, 2200);
+  }
+
+  function setStatus(text, ok){
+    statusText.textContent = text;
+    statusDot.classList.toggle('off', !ok);
+  }
+
+  /* ==================== 星点背景 ==================== */
+  (function buildStars(){
+    const frag = document.createDocumentFragment();
+    const n = window.innerWidth < 560 ? 40 : 80;
+    for(let i=0;i<n;i++){
+      const s = document.createElement('i');
+      s.style.left = Math.random()*100 + '%';
+      s.style.top  = Math.random()*100 + '%';
+      s.style.opacity = 0.2 + Math.random()*0.8;
+      s.style.animationDelay = (Math.random()*4) + 's';
+      s.style.transform = `scale(${0.5 + Math.random()*1.2})`;
+      frag.appendChild(s);
+    }
+    starsEl.appendChild(frag);
+  })();
+
+  /* ==================== 计算可用池 ==================== */
+  function getAvailablePool(){
+    const pool = [];
+    for(let i=1;i<=S.total;i++){
+      if(!S.excluded.has(i)) pool.push(i);
+    }
+    return pool;
+  }
+
+  function getCandidatePool(){
+    let pool = getAvailablePool();
+    if(S.noRepeat){
+      pool = pool.filter(n => !S.drawn.has(n));
+    }
+    return pool;
+  }
+
+  /* ==================== 刷新 UI ==================== */
+  function refreshUI(){
+    // 进度条
+    const avail = getAvailablePool().length;
+    const drawnN = S.noRepeat ? S.drawn.size : 0;
+    drawnCountEl.textContent = S.noRepeat ? S.drawn.size : '—';
+    availCountEl.textContent = avail;
+    let pct = avail > 0 ? (S.noRepeat ? (S.drawn.size / avail)*100 : 0) : 0;
+    pct = Math.min(100, Math.max(0, pct));
+    progressFill.style.width = pct + '%';
+
+    // 排除 chips
+    if(S.excluded.size === 0){
+      chipsEl.innerHTML = '<span class="empty">尚未排除任何学号</span>';
+    }else{
+      const sorted = [...S.excluded].sort((a,b)=>a-b);
+      chipsEl.innerHTML = sorted.map(n =>
+        `<span class="chip">${n}<button data-num="${n}" title="移除">×</button></span>`
+      ).join('');
+    }
+
+    // 不重复提示
+    noRepeatHint.innerHTML = S.noRepeat ? '<b style="color:#34d399">已开启</b>' : '<b style="color:#fb7185">已关闭</b>';
+
+    // 状态
+    if(avail === 0){
+      setStatus('无可用学号', false);
+    }else if(S.noRepeat && getCandidatePool().length === 0){
+      setStatus('已抽完', false);
+    }else{
+      setStatus('就绪', true);
+    }
+  }
+
+  /* ==================== 排除 chips 点击移除 ==================== */
+  chipsEl.addEventListener('click', e=>{
+    const btn = e.target.closest('button[data-num]');
+    if(!btn) return;
+    const n = parseInt(btn.dataset.num, 10);
+    if(S.excluded.delete(n)){
+      toast(`已移除排除: ${n}`, 'ok');
+      refreshUI();
+    }
+  });
+
+  /* ==================== 抽取核心 ==================== */
+  function draw(){
+    if(S.rolling) return;
+
+    const candidates = getCandidatePool();
+
+    if(candidates.length === 0){
+      if(getAvailablePool().length === 0){
+        toast('所有学号均已被排除，请调整排除列表', 'err');
+      }else if(S.noRepeat){
+        toast('所有可抽学号均已抽完，请重置或关闭不重复', 'err');
+      }else{
+        toast('没有可抽取的学号', 'err');
+      }
+      numberEl.classList.add('miss');
+      setTimeout(()=>numberEl.classList.remove('miss'), 500);
+      return;
+    }
+
+    // 滚动动画
+    S.rolling = true;
+    drawBtn.disabled = true;
+    numberEl.classList.add('rolling');
+    setStatus('抽取中…', true);
+
+    const rollDuration = 620;  // ms
+    const start = performance.now();
+    let lastTick = 0;
+
+    function rollFrame(now){
+      const elapsed = now - start;
+      // 每 50ms 换一次数字，且越来越慢
+      if(elapsed > lastTick + (elapsed < rollDuration*0.6 ? 45 : 110)){
+        lastTick = elapsed;
+        const temp = candidates[Math.floor(Math.random()*candidates.length)];
+        numberEl.textContent = temp;
+      }
+      if(elapsed < rollDuration){
+        requestAnimationFrame(rollFrame);
+      }else{
+        // 结束，正式抽取
+        const finalNum = candidates[Math.floor(Math.random()*candidates.length)];
+        S.current = finalNum;
+        if(S.noRepeat) S.drawn.add(finalNum);
+
+        numberEl.classList.remove('rolling');
+        numberEl.textContent = finalNum;
+        numberEl.classList.toggle('small', String(finalNum).length >= 3);
+
+        // 弹跳动画
+        numberEl.classList.add('hit');
+        setTimeout(()=>numberEl.classList.remove('hit'), 220);
+
+        subLine.textContent = S.noRepeat
+          ? `学号 ${finalNum} · 已抽 ${S.drawn.size} 个`
+          : `学号 ${finalNum} · 不重复已关闭`;
+
+        S.rolling = false;
+        drawBtn.disabled = false;
+        refreshUI();
+        setStatus('抽取完成', true);
+
+        // 特殊提示：抽完
+        if(S.noRepeat){
+          const left = getCandidatePool().length;
+          if(left === 0 && getAvailablePool().length > 0){
+            setTimeout(()=>toast('所有可抽学号均已抽完 🎉', 'ok'), 300);
+          }
+        }
+      }
+    }
+    requestAnimationFrame(rollFrame);
+  }
+
+  /* ==================== 重置 ==================== */
+  function reset(){
+    if(S.rolling) return;
+    S.drawn.clear();
+    S.current = null;
+    numberEl.textContent = '🎲';
+    numberEl.classList.remove('small');
+    subLine.textContent = '已重置抽取记录，可重新开始';
+    refreshUI();
+    setStatus('已重置', true);
+    toast('抽取记录已清空', 'ok');
+  }
+
+  /* ==================== 班级人数变更 ==================== */
+  function applyClassSize(){
+    let v = parseInt(classSizeEl.value, 10);
+    if(isNaN(v) || v < 1){ v = 1; }
+    if(v > 999){ v = 999; }
+    classSizeEl.value = v;
+
+    if(v !== S.total){
+      S.total = v;
+      // 清理越界的排除与已抽记录
+      let removedEx = 0, removedDrawn = 0;
+      [...S.excluded].forEach(n=>{
+        if(n > S.total){ S.excluded.delete(n); removedEx++; }
+      });
+      [...S.drawn].forEach(n=>{
+        if(n > S.total){ S.drawn.delete(n); removedDrawn++; }
+      });
+      // 当前号码越界则清空
+      if(S.current !== null && S.current > S.total){
+        S.current = null;
+        numberEl.textContent = '🎲';
+        numberEl.classList.remove('small');
+        subLine.textContent = '班级人数已变更，请重新抽取';
+      }
+      refreshUI();
+      if(removedEx || removedDrawn){
+        toast(`班级人数已设为 ${S.total}，自动清理越界记录`, 'ok');
+      }else{
+        toast(`班级人数已设为 ${S.total}`, 'ok');
+      }
+    }
+  }
+
+  /* ==================== 排除 ==================== */
+  function doExclude(){
+    const raw = excludeInput.value.trim();
+    if(!raw){ toast('请输入要排除的学号', 'err'); return; }
+
+    const parts = raw.split(/[,，、\s]+/).filter(Boolean);
+    let added = 0, invalid = [], dup = 0;
+
+    parts.forEach(p=>{
+      const n = parseInt(p, 10);
+      if(isNaN(n) || n < 1 || n > S.total){
+        invalid.push(p);
+        return;
+      }
+      if(S.excluded.has(n)){ dup++; return; }
+      S.excluded.add(n);
+      added++;
+    });
+
+    excludeInput.value = '';
+    refreshUI();
+
+    if(added > 0){
+      toast(`已排除 ${added} 个学号` + (dup ? `，${dup} 个已存在` : ''), 'ok');
+    }else if(invalid.length){
+      toast(`无效学号: ${invalid.slice(0,3).join(', ')}${invalid.length>3?'…':''}`, 'err');
+    }else if(dup){
+      toast('这些学号已在排除列表中', 'err');
+    }
+  }
+
+  /* ==================== 事件绑定 ==================== */
+  drawBtn.addEventListener('click', draw);
+  resetBtn.addEventListener('click', reset);
+  excludeBtn.addEventListener('click', doExclude);
+  excludeInput.addEventListener('keydown', e=>{
+    if(e.key === 'Enter'){ e.preventDefault(); doExclude(); }
+  });
+
+  classSizeEl.addEventListener('change', applyClassSize);
+  classSizeEl.addEventListener('blur', applyClassSize);
+
+  noRepeatEl.addEventListener('change', e=>{
+    S.noRepeat = e.target.checked;
+    refreshUI();
+    toast(S.noRepeat ? '不重复模式已开启' : '不重复模式已关闭', 'ok');
+  });
+
+  // 键盘快捷键：空格抽取，R 重置
+  document.addEventListener('keydown', e=>{
+    if(e.target.tagName === 'INPUT') return;
+    if(e.code === 'Space'){ e.preventDefault(); draw(); }
+    if(e.key === 'r' || e.key === 'R'){ reset(); }
+  });
+
+  /* ==================== 初始化 ==================== */
+  S.total = 50;
+  S.noRepeat = true;
+  S.excluded.clear();
+  S.drawn.clear();
+  S.current = null;
+  classSizeEl.value = 50;
+  noRepeatEl.checked = true;
+  numberEl.textContent = '🎲';
+  subLine.textContent = '点击下方按钮开始抽取';
+  refreshUI();
+  setStatus('就绪', true);
+})();
+</script>
+</body>
+</html>
