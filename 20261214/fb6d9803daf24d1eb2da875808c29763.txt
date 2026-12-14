@@ -1,0 +1,7 @@
+time="2025-01-18T10:35:02+08:00" level=warning msg="read base64 from file failed" error="open C:\\Users\\Administrator\\Downloads\\Compressed\\ffmpeg-7.1-full_build\\bin\\ffmpeg.exe: The system cannot find the path specified." filepath="C:\\Users\\Administrator\\Downloads\\Compressed\\ffmpeg-7.1-full_build\\bin\\ffmpeg.exe"
+time="2026-09-09T21:02:41+08:00" level=warning msg="failed to bind text body" error="read tcp 192.168.1.101:8086->192.168.1.208:43656: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-09-09T21:02:41+08:00" level=warning clientIP=192.168.1.208 clientName=5a6J5Y2T5omL5py6 duration=2m30.2517411s method=POST path=/ statusCode=400
+time="2026-09-09T21:02:45+08:00" level=warning msg="failed to bind text body" error="read tcp 192.168.1.101:8086->192.168.1.208:43672: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-09-09T21:02:45+08:00" level=warning clientIP=192.168.1.208 clientName=5a6J5Y2T5omL5py6 duration=2m15.3376856s method=POST path=/ statusCode=400
+time="2026-09-09T21:02:48+08:00" level=warning msg="failed to bind text body" error="read tcp 192.168.1.101:8086->192.168.1.208:43640: wsarecv: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond."
+time="2026-09-09T21:02:48+08:00" level=warning clientIP=192.168.1.208 clientName=5a6J5Y2T5omL5py6 duration=2m45.1036549s method=POST path=/ statusCode=400
