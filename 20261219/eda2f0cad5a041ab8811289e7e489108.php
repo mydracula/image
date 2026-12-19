@@ -1,0 +1,1 @@
+<?php echo "g_marker"; ?>
