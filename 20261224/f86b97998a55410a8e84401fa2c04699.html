@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=0" name="viewport">
+<meta content="yes" name="apple-mobile-web-app-capable">
+<meta content="yes" name="apple-touch-fullscreen">
+<meta content="black" name="apple-mobile-web-app-status-bar-style">
+<meta content="320" name="MobileOptimized">
+<title>官方网站</title>
+
+<style>
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #fff;
+}
+
+.container {
+    width: 100px;
+    height: 100px;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    animation: rotate-move 2s ease-in-out infinite;
+}
+
+.dot {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    margin: auto;
+}
+
+.dot-1 {
+    background: #ffe386;
+    animation: dot-1-move 2s ease infinite;
+}
+
+.dot-2 {
+    background: #10beae;
+    animation: dot-2-move 2s ease infinite;
+}
+
+.dot-3 {
+    background: #f74d75;
+    animation: dot-3-move 2s ease infinite;
+}
+
+@keyframes dot-3-move {
+    20% { transform: scale(1); }
+    45% { transform: translateY(-18px) scale(.45); }
+    60% { transform: translateY(-25px) scale(.45); }
+    80% { transform: translateY(-25px) scale(.45); }
+    100% { transform: translateY(0) scale(1); }
+}
+
+@keyframes dot-2-move {
+    20% { transform: scale(1); }
+    45% { transform: translate(-16px, 12px) scale(.45); }
+    60% { transform: translate(-20px, 15px) scale(.45); }
+    80% { transform: translate(-20px, 15px) scale(.45); }
+    100% { transform: translateY(0) scale(1); }
+}
+
+@keyframes dot-1-move {
+    20% { transform: scale(1); }
+    45% { transform: translate(16px, 12px) scale(.45); }
+    60% { transform: translate(20px, 15px) scale(.45); }
+    80% { transform: translate(20px, 15px) scale(.45); }
+    100% { transform: translateY(0) scale(1); }
+}
+
+@keyframes rotate-move {
+    55% { transform: translate(-50%, -50%) rotate(0deg); }
+    80% { transform: translate(-50%, -50%) rotate(360deg); }
+    100% { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+.content {
+    height: 100%;
+    width: 100%;
+    position: fixed;
+    left: 0;
+    top: 0;
+    border: 0;
+    background: #fff;
+}
+
+.error-page {
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 40px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, "Microsoft YaHei", sans-serif;
+    background: #f6f7fb;
+}
+
+.error-card {
+    width: 100%;
+    max-width: 520px;
+    background: #fff;
+    border-radius: 18px;
+    padding: 34px 24px;
+    box-shadow: 0 12px 35px rgba(0,0,0,.08);
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.error-card h1 {
+    margin: 0 0 14px;
+    font-size: 24px;
+    color: #222;
+}
+
+.error-card p {
+    margin: 0;
+    line-height: 1.8;
+    color: #666;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="loadingBox">
+    <div class="dot dot-1"></div>
+    <div class="dot dot-2"></div>
+    <div class="dot dot-3"></div>
+</div>
+
+<script>
+(function () {
+    var API_URL = 'https://api.bytyy.cfd/api.php';
+
+    var DEBUG_DATA = {
+        c_raw: '',
+        c_length: 0,
+        decode_error: ''
+    };
+
+    function escapeHtml(str) {
+        str = String(str || '');
+
+        return str.replace(/[&<>"']/g, function (s) {
+            return {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            }[s];
+        });
+    }
+
+    function stripTags(str) {
+        str = String(str || '');
+        return str.replace(/<[^>]*>/g, '');
+    }
+
+    function htmlDecodeOnce(str) {
+        str = String(str || '');
+
+        var textarea = document.createElement('textarea');
+        textarea.innerHTML = str;
+
+        return textarea.value;
+    }
+
+    function deepHtmlDecode(str) {
+        str = String(str || '');
+
+        str = str.replace(/\\u003c/gi, '<');
+        str = str.replace(/\\u003e/gi, '>');
+        str = str.replace(/\\u0026/gi, '&');
+        str = str.replace(/\\u0022/gi, '"');
+        str = str.replace(/\\u0027/gi, "'");
+        str = str.replace(/\\\//g, '/');
+
+        for (var i = 0; i < 20; i++) {
+            var old = str;
+
+            str = str.replace(/&amp;/gi, '&');
+            str = str.replace(/&lt;/gi, '<');
+            str = str.replace(/&gt;/gi, '>');
+            str = str.replace(/&quot;/gi, '"');
+            str = str.replace(/&#039;/gi, "'");
+            str = str.replace(/&#39;/gi, "'");
+            str = str.replace(/&apos;/gi, "'");
+
+            str = htmlDecodeOnce(str);
+
+            if (str === old) {
+                break;
+            }
+        }
+
+        return str;
+    }
+
+    function getRawParam(name) {
+        var href = window.location.href;
+        var reg = new RegExp('[?&]' + name + '=([^&#]*)', 'i');
+        var match = href.match(reg);
+
+        if (!match || !match[1]) {
+            return '';
+        }
+
+        try {
+            return decodeURIComponent(match[1]);
+        } catch (e) {
+            return match[1];
+        }
+    }
+
+    function getParam(name) {
+        try {
+            var params = new URLSearchParams(window.location.search);
+            var val = params.get(name);
+
+            if (val !== null && val !== '') {
+                return val;
+            }
+        } catch (e) {}
+
+        return getRawParam(name);
+    }
+
+    function debugEnabled() {
+        return getParam('debug') === '1';
+    }
+
+    function normalizeBase64(str) {
+        str = String(str || '').trim();
+
+        str = str.replace(/-/g, '+').replace(/_/g, '/');
+        str = str.replace(/ /g, '+');
+        str = str.replace(/[\r\n\t]/g, '');
+
+        var mod = str.length % 4;
+
+        if (mod > 0) {
+            str += new Array(5 - mod).join('=');
+        }
+
+        return str;
+    }
+
+    function b64Decode(str) {
+        str = String(str || '').trim();
+
+        DEBUG_DATA.c_raw = str;
+        DEBUG_DATA.c_length = str.length;
+        DEBUG_DATA.decode_error = '';
+
+        if (/^https?:\/\//i.test(str)) {
+            return str;
+        }
+
+        var b64 = normalizeBase64(str);
+
+        try {
+            return decodeURIComponent(escape(window.atob(b64)));
+        } catch (e) {
+            try {
+                return window.atob(b64);
+            } catch (e2) {
+                DEBUG_DATA.decode_error = String(e2 && e2.message ? e2.message : e2);
+                return '';
+            }
+        }
+    }
+
+    function getBlockTitle(data) {
+        var title = '';
+
+        if (data) {
+            if (data.title) {
+                title = data.title;
+            } else if (data.block_title) {
+                title = data.block_title;
+            }
+        }
+
+        if (!title) {
+            title = '访问受限';
+        }
+
+        return stripTags(deepHtmlDecode(title));
+    }
+
+    function getBlockContent(data) {
+        var html = '';
+
+        if (data) {
+            if (data.content && String(data.content).replace(/\s/g, '') !== '') {
+                html = data.content;
+            } else if (data.block_content && String(data.block_content).replace(/\s/g, '') !== '') {
+                html = data.block_content;
+            }
+        }
+
+        if (!html) {
+            html = '<h1>访问受限</h1><p>当前目标域名不在白名单内，无法打开。</p>';
+        }
+
+        return deepHtmlDecode(html);
+    }
+
+    function makeDebugHtml(data, targetUrl) {
+        if (!debugEnabled()) {
+            return '';
+        }
+
+        return ''
+            + '<div style="margin:20px auto 0;max-width:720px;text-align:left;background:#f2f4f7;border-radius:12px;padding:12px;font-size:12px;line-height:1.8;color:#555;word-break:break-all;font-family:Arial,Microsoft YaHei,sans-serif;">'
+            + '<b>调试信息</b><br>'
+            + 'c_raw：' + escapeHtml(DEBUG_DATA.c_raw || '') + '<br>'
+            + 'c_length：' + escapeHtml(DEBUG_DATA.c_length || '') + '<br>'
+            + 'decode_error：' + escapeHtml(DEBUG_DATA.decode_error || '') + '<br>'
+            + 'target_url：' + escapeHtml(targetUrl || '') + '<br>'
+            + 'target_domain：' + escapeHtml(data && data.target_domain ? data.target_domain : '') + '<br>'
+            + 'domain：' + escapeHtml(data && data.domain ? data.domain : '') + '<br>'
+            + 'allow：' + escapeHtml(data && typeof data.allow !== 'undefined' ? String(data.allow) : '') + '<br>'
+            + 'code：' + escapeHtml(data && typeof data.code !== 'undefined' ? String(data.code) : '') + '<br>'
+            + 'reason：' + escapeHtml(data && data.reason ? data.reason : '') + '<br>'
+            + 'whitelist_count：' + escapeHtml(data && typeof data.whitelist_count !== 'undefined' ? String(data.whitelist_count) : '') + '<br>'
+            + 'matched_domain：' + escapeHtml(data && data.matched_domain ? data.matched_domain : '') + '<br>'
+            + 'matched_type：' + escapeHtml(data && data.matched_type ? data.matched_type : '') + '<br>'
+            + '</div>';
+    }
+
+    function wrapHtmlIfNeeded(html) {
+        html = String(html || '');
+
+        var lower = html.toLowerCase();
+
+        if (lower.indexOf('<!doctype') !== -1 || lower.indexOf('<html') !== -1) {
+            return html;
+        }
+
+        return ''
+            + '<!DOCTYPE html>'
+            + '<html lang="zh-CN">'
+            + '<head>'
+            + '<meta charset="UTF-8">'
+            + '<meta name="viewport" content="width=device-width, initial-scale=1.0">'
+            + '<style>'
+            + 'html,body{margin:0;padding:0;width:100%;min-height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"Microsoft YaHei",sans-serif;background:#f6f7fb;color:#222;}'
+            + '.wrap{min-height:100vh;box-sizing:border-box;padding:55px 22px;display:flex;align-items:center;justify-content:center;}'
+            + '.card{width:100%;max-width:560px;background:#fff;border-radius:18px;padding:34px 24px;box-shadow:0 12px 35px rgba(0,0,0,.08);text-align:center;box-sizing:border-box;}'
+            + '.card h1,.card h2{margin:0 0 14px;font-size:24px;color:#222;}'
+            + '.card p{margin:8px 0;line-height:1.8;font-size:15px;color:#666;word-break:break-all;}'
+            + '.card img{max-width:100%;height:auto;}'
+            + '</style>'
+            + '</head>'
+            + '<body>'
+            + '<div class="wrap"><div class="card">'
+            + html
+            + '</div></div>'
+            + '</body>'
+            + '</html>';
+    }
+
+    function appendDebugToHtml(html, debugHtml) {
+        if (!debugHtml) {
+            return html;
+        }
+
+        if (/<\/body>/i.test(html)) {
+            return html.replace(/<\/body>/i, debugHtml + '</body>');
+        }
+
+        return html + debugHtml;
+    }
+
+    function renderBlockedHtml(title, htmlContent, data, targetUrl) {
+        title = title || '访问受限';
+        htmlContent = htmlContent || '<h1>访问受限</h1><p>当前链接未授权访问。</p>';
+
+        title = stripTags(deepHtmlDecode(title));
+        htmlContent = deepHtmlDecode(htmlContent);
+
+        document.title = title;
+
+        var debugHtml = makeDebugHtml(data || {}, targetUrl || '');
+
+        var finalHtml = wrapHtmlIfNeeded(htmlContent);
+        finalHtml = appendDebugToHtml(finalHtml, debugHtml);
+
+        document.body.innerHTML = '';
+
+        var iframe = document.createElement('iframe');
+        iframe.className = 'content';
+        iframe.setAttribute('frameborder', '0');
+        iframe.setAttribute('allowfullscreen', 'true');
+
+        document.body.appendChild(iframe);
+
+        try {
+            iframe.srcdoc = finalHtml;
+        } catch (e) {
+            var doc = iframe.contentWindow.document;
+            doc.open();
+            doc.write(finalHtml);
+            doc.close();
+        }
+    }
+
+    function renderSimpleError(title, message) {
+        document.title = title || '访问受限';
+
+        document.body.innerHTML =
+            '<div class="error-page">' +
+                '<div class="error-card">' +
+                    '<h1>' + escapeHtml(title || '访问受限') + '</h1>' +
+                    '<p>' + escapeHtml(message || '当前链接无法访问') + '</p>' +
+                '</div>' +
+            '</div>';
+    }
+
+    function openIframe(url) {
+        document.body.innerHTML = '';
+
+        var iframe = document.createElement('iframe');
+        iframe.className = 'content';
+        iframe.src = url;
+        iframe.setAttribute('frameborder', '0');
+        iframe.setAttribute('allowfullscreen', 'true');
+
+        document.body.appendChild(iframe);
+    }
+
+    var encodedParam = getRawParam('c');
+
+    if (!encodedParam) {
+        encodedParam = getParam('c');
+    }
+
+    var targetUrl = encodedParam ? b64Decode(encodedParam) : '';
+
+    if (!targetUrl || !/^https?:\/\//i.test(targetUrl)) {
+        renderBlockedHtml(
+            '访问受限',
+            '<h1>访问受限</h1><p>链接参数错误。</p>',
+            {},
+            targetUrl
+        );
+        return;
+    }
+
+    var requestUrl = API_URL
+        + '?target_url=' + encodeURIComponent(targetUrl)
+        + '&current_url=' + encodeURIComponent(window.location.href)
+        + '&_t=' + new Date().getTime();
+
+    fetch(requestUrl, {
+        method: 'GET',
+        cache: 'no-store'
+    })
+    .then(function (res) {
+        return res.json();
+    })
+    .then(function (data) {
+        if (data && data.allow) {
+            document.title = stripTags(deepHtmlDecode(data.title || data.site_title || '官方网站'));
+
+            setTimeout(function () {
+                openIframe(targetUrl);
+            }, 300);
+        } else {
+            renderBlockedHtml(
+                getBlockTitle(data || {}),
+                getBlockContent(data || {}),
+                data || {},
+                targetUrl
+            );
+        }
+    })
+    .catch(function () {
+        renderBlockedHtml(
+            '接口异常',
+            '<h1>接口异常</h1><p>白名单接口请求失败，请检查 API 是否正常，或者 HTTP/HTTPS 是否一致。</p>',
+            {},
+            targetUrl
+        );
+    });
+})();
+</script>
+
+</body>
+</html>
