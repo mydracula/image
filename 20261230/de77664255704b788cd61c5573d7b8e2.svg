@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 480 104"
+     preserveAspectRatio="xMidYMid meet"
+     style="width:100%; height:auto; display:block;">
+  <defs>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#A1A1AA" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#FAFAFA" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#A1A1AA" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="480" height="104" rx="10" fill="#09090B"/>
+  <rect x="1" y="1" width="478" height="102" rx="9"
+        fill="none" stroke="#27272A" stroke-width="1"/>
+
+  <text x="240" y="28" text-anchor="middle"
+        font-family="Inter, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', Arial, sans-serif"
+        font-size="9" font-weight="500" fill="#A1A1AA" letter-spacing="3">SECURITY SCAN</text>
+
+  <text x="240" y="62" text-anchor="middle"
+        font-family="Inter, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', Arial, sans-serif"
+        font-size="34" font-weight="700" fill="#FAFAFA" letter-spacing="4">查毒报告</text>
+
+  <line x1="150" y1="80" x2="330" y2="80"
+        stroke="url(#accent)" stroke-width="1"/>
+
+  <text x="240" y="96" text-anchor="middle"
+        font-family="Inter, Arial, sans-serif"
+        font-size="9" font-weight="400" fill="#A1A1AA" letter-spacing="2">SCAN REPORT</text>
+</svg>
