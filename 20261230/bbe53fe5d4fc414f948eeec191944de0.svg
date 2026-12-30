@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="154" height="44" viewBox="0 0 154 44">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B1B3A"/>
+      <stop offset="55%" stop-color="#1E3A8A"/>
+      <stop offset="100%" stop-color="#0E7490"/>
+    </linearGradient>
+    <linearGradient id="border" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.08"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 圆角矩形背景 -->
+  <rect x="1.5" y="1.5" width="151" height="41" rx="10" ry="10" fill="url(#bg)"/>
+  <rect x="1.5" y="1.5" width="151" height="41" rx="10" ry="10"
+        fill="none" stroke="url(#border)" stroke-width="1"/>
+
+  <!-- APK 文件 + 安卓机器人头图标 -->
+  <g transform="translate(8, 10)">
+    <path d="M2 0 H11 L15.5 4.5 V20 A2 2 0 0 1 13.5 22 H2 A2 2 0 0 1 0 20 V2 A2 2 0 0 1 2 0 Z"
+          fill="#FFFFFF"/>
+    <path d="M11 0 V4 A1 1 0 0 0 12 5 H15.5 Z" fill="#BAE6FD"/>
+    <path d="M3.5 14.5 A4 4 0 0 1 11.5 14.5 Z" fill="#1D4ED8"/>
+    <line x1="4.8" y1="10.5" x2="3.8" y2="8" stroke="#1D4ED8" stroke-width="1.2" stroke-linecap="round"/>
+    <line x1="10.2" y1="10.5" x2="11.2" y2="8" stroke="#1D4ED8" stroke-width="1.2" stroke-linecap="round"/>
+    <circle cx="5.8" cy="12.5" r="0.65" fill="#FFFFFF"/>
+    <circle cx="9.2" cy="12.5" r="0.65" fill="#FFFFFF"/>
+  </g>
+
+  <!-- 文字：APK 与 查毒报告 之间含空格 -->
+  <text x="30" y="23"
+        font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif"
+        font-size="14.5" font-weight="700"
+        dominant-baseline="middle">
+    <tspan fill="#67E8F9">APK</tspan><tspan fill="#FFFFFF" dx="1"> 查毒报告</tspan>
+  </text>
+
+  <!-- 右侧盾牌对勾（左移贴近文字） -->
+  <g transform="translate(131, 14)">
+    <path d="M6 1 L12 3 V8 C12 11.5 9 14 6 15 C3 14 0 11.5 0 8 V3 Z" fill="#22C55E"/>
+    <path d="M3 7.5 L5.2 10 L9 5.5"
+          fill="none" stroke="#FFFFFF" stroke-width="1.3"
+          stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
