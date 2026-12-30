@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="154" height="44" viewBox="0 0 154 44">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B1B3A"/>
+      <stop offset="55%" stop-color="#1E3A8A"/>
+      <stop offset="100%" stop-color="#0E7490"/>
+    </linearGradient>
+    <linearGradient id="border" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.08"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 圆角矩形背景 -->
+  <rect x="1.5" y="1.5" width="151" height="41" rx="10" ry="10" fill="url(#bg)"/>
+  <rect x="1.5" y="1.5" width="151" height="41" rx="10" ry="10"
+        fill="none" stroke="url(#border)" stroke-width="1"/>
+
+  <!-- EXE 文件 + 窗口图标 -->
+  <g transform="translate(8, 10)">
+    <!-- 文件主体 -->
+    <path d="M2 0 H11 L15.5 4.5 V20 A2 2 0 0 1 13.5 22 H2 A2 2 0 0 1 0 20 V2 A2 2 0 0 1 2 0 Z"
+          fill="#FFFFFF"/>
+    <!-- 折角 -->
+    <path d="M11 0 V4 A1 1 0 0 0 12 5 H15.5 Z" fill="#BAE6FD"/>
+    <!-- 窗口标题栏 -->
+    <rect x="3" y="8" width="9" height="7" rx="1.2" fill="#1D4ED8"/>
+    <rect x="3" y="8" width="9" height="2.2" rx="1" fill="#60A5FA"/>
+    <!-- 窗口内小点 -->
+    <circle cx="4.6" cy="9.2" r="0.55" fill="#FFFFFF"/>
+    <circle cx="6.4" cy="9.2" r="0.55" fill="#FFFFFF"/>
+    <!-- 命令提示符 -->
+    <text x="4.3" y="13.8"
+          fill="#FFFFFF"
+          font-family="Consolas, monospace"
+          font-size="4.2"
+          font-weight="700">&gt;_</text>
+  </g>
+
+  <!-- 文字：EXE 与 查毒报告 之间含空格 -->
+  <text x="30" y="23"
+        font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif"
+        font-size="14.5" font-weight="700"
+        dominant-baseline="middle">
+    <tspan fill="#93C5FD">EXE</tspan><tspan fill="#FFFFFF" dx="1"> 查毒报告</tspan>
+  </text>
+
+  <!-- 右侧 EXE 徽章（盾牌轮廓 + EXE 字样） -->
+  <g transform="translate(132, 14)">
+    <path d="M6 1 L12 3 V8 C12 11.5 9 14 6 15 C3 14 0 11.5 0 8 V3 Z" fill="#3B82F6"/>
+    <text x="6" y="8.8"
+          fill="#FFFFFF"
+          font-family="Arial, sans-serif"
+          font-size="4.6"
+          font-weight="700"
+          text-anchor="middle"
+          dominant-baseline="middle">EXE</text>
+  </g>
+</svg>
